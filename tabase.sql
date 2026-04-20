@@ -59,3 +59,45 @@ INSERT INTO ligne_commandes (idCommande, code, quantite) VALUES (1, 'P001', 1),
 (3, 'P004', 1),
 (4, 'P005', 3),
 (5, 'P001', 2);
+
+
+-- Requête pour afficher les commandes avec les détails des clients et des produits
+SELECT 
+    c.nom, 
+    c.prenom, 
+    cmd.dateCommande, 
+    cmd.addressLivraison, 
+    p.libelle, 
+    lc.quantite, 
+    p.prixUnitaire, 
+    (lc.quantite * p.prixUnitaire) AS total
+FROM 
+    clients c
+JOIN 
+    commandes cmd ON c.idClient = cmd.idClient
+JOIN 
+    ligne_commandes lc ON cmd.idCommande = lc.idCommande
+JOIN 
+    produits p ON lc.code = p.code
+ORDER BY 
+    cmd.dateCommande DESC;  
+
+    -- Requête pour calculer le total des ventes par produit
+SELECT 
+    p.libelle, 
+    SUM(lc.quantite) AS total_quantite, 
+    SUM(lc.quantite * p.prixUnitaire) AS total_ventes
+FROM 
+    produits p
+JOIN 
+    ligne_commandes lc ON p.code = lc.code
+GROUP BY 
+    p.libelle
+ORDER BY 
+    total_ventes DESC;  
+
+    -- requete pour ajouter un champs de dans une table ou retirer un champs d'une table et rafraichier la table
+ALTER TABLE clients ADD email VARCHAR(100);
+ALTER TABLE clients DROP COLUMN email;
+ALTER TABLE clients ADD email VARCHAR(100);     
+
